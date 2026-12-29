@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="ar" dir="rtl" translate="no">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="google" content="notranslate" />
+  <title>اختبار بعدي — قسمة الأعداد النسبية</title>
+  <style>
+    :root {
+      --bg: #f3f6fc;
+      --card: #ffffff;
+      --primary: #1e40af;
+      --primary-soft: #eff6ff;
+      --ok: #166534;
+      --ok-bg: #dcfce7;
+      --ok-border: #86efac;
+      --bad: #991b1b;
+      --bad-bg: #fee2e2;
+      --bad-border: #fca5a5;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    .wrap { max-width: 880px; margin: 0 auto; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.03);
+    }
+    .hero h1 { margin: 0 0 6px; font-size: 24px; color: var(--primary); }
+    .hero p { margin: 0 0 14px; color: var(--muted); font-size: 14px; }
+    .progress-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .progress-track {
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      transition: width 0.25s ease;
+    }
+    .q-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+    .q-tag {
+      background: var(--primary-soft);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 12px;
+    }
+    .q-text {
+      font-size: 20px;
+      line-height: 2.1;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .opts {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(200px, 1fr));
+      gap: 10px;
+      margin-top: 14px;
+    }
+    .opts.vertical { grid-template-columns: 1fr; }
+    @media (max-width: 620px) { .opts { grid-template-columns: 1fr; } }
+    .opt {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 11px 14px;
+      cursor: pointer;
+      background: #fff;
+      font-size: 18px;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .opt:hover { border-color: #93c5fd; background: #f8fafc; }
+    .opt input { accent-color: var(--primary); transform: scale(1.1); }
+    .opt.is-correct { background: var(--ok-bg); border-color: var(--ok-border); color: var(--ok); }
+    .opt.is-wrong { background: var(--bad-bg); border-color: var(--bad-border); color: var(--bad); }
+    .math { unicode-bidi: isolate; display: inline-flex; align-items: center; gap: 3px; }
+    .dec-ltr {
+      direction: ltr;
+      unicode-bidi: isolate;
+      display: inline-flex;
+      align-items: baseline;
+    }
+    .frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1.05;
+      margin: 0 3px;
+      vertical-align: middle;
+    }
+    .frac .num { border-bottom: 1.5px solid currentColor; padding: 0 6px 2px; }
+    .frac .den { padding: 2px 6px 0; }
+    .mixed { display: inline-flex; align-items: center; gap: 4px; vertical-align: middle; }
+    .overline {
+      display: inline-block;
+      border-top: 1.5px solid currentColor;
+      padding-top: 2px;
+      transform: translateY(1px);
+      line-height: 1.05;
+      text-decoration: none;
+    }
+    .fb {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      line-height: 1.7;
+      display: none;
+    }
+    .fb.ok { display: block; background: var(--ok-bg); color: var(--ok); border: 1px solid var(--ok-border); }
+    .fb.bad { display: block; background: var(--bad-bg); color: var(--bad); border: 1px solid var(--bad-border); }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
+    .btn {
+      border: 0;
+      border-radius: 12px;
+      padding: 12px 22px;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-ghost { background: var(--primary-soft); color: var(--primary); }
+    .summary {
+      display: none;
+      margin-top: 14px;
+      padding: 16px;
+      border-radius: 14px;
+      background: var(--primary-soft);
+      border: 1px solid #bfdbfe;
+      color: var(--primary);
+    }
+    .summary .grade { font-size: 20px; font-weight: 800; margin-bottom: 4px; }
+    .summary .msg { font-size: 14px; color: var(--text); }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <section class="card hero">
+      <h1>اختبار بعدي — قسمة الأعداد النسبية</h1>
+      <p>١٤ سؤالًا تفاعليًا مع تصحيح فوري، وتمييز للخيارات، وشرح مبسّط لكل سؤال.</p>
+      <div class="progress-row">
+        <span id="progressLabel">تمت الإجابة عن ٠ من ١٤</span>
+        <span id="progressPct">٠٪</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </section>
+
+    <main id="quiz"></main>
+
+    <section class="card">
+      <div class="actions">
+        <button class="btn btn-primary" id="submitBtn" type="button">تصحيح الاختبار</button>
+        <button class="btn btn-ghost" id="resetBtn" type="button">إعادة المحاولة</button>
+      </div>
+      <div class="summary" id="summary">
+        <div class="grade" id="gradeText"></div>
+        <div class="msg" id="gradeMsg"></div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const digits = "٠١٢٣٤٥٦٧٨٩";
+    const ar = (v) => String(v).replace(/\d/g, (d) => digits[d]);
+    const frac = (n, d) => `<span class="math frac"><span class="num">${ar(n)}</span><span class="den">${ar(d)}</span></span>`;
+    const mixed = (w, n, d, neg = false) =>
+      `<span class="math">${neg ? "−" : ""}<span class="mixed">${frac(n, d)}<span>${ar(w)}</span></span></span>`;
+    const decOver = (wholePart, repPart, neg = false) =>
+      `<span class="math">${neg ? "− " : ""}<span class="dec-ltr">${ar(wholePart)},<span class="overline">${ar(repPart)}</span></span></span>`;
+
+    const questions = [
+      {
+        tag: "النظير الضربي",
+        prompt: `ما النظير الضربي للعدد: <span class="math">− ${ar(9)}</span>`,
+        options: [
+          { k: "أ", html: `<span class="math">− ${frac(1, 9)}</span>` },
+          { k: "ب", html: frac(1, 9) },
+          { k: "ج", html: ar(9) },
+          { k: "د", html: `<span class="math">− ${frac(9, 1)}</span>` }
+        ],
+        ans: "أ",
+        exp: "النظير الضربي يحافظ على الإشارة ويقلب البسط والمقام، إذن نظير −٩ هو −١/٩."
+      },
+      {
+        tag: "قسمة كسور",
+        prompt: `أوجد ناتج القسمة في أبسط صورة: ${frac(2, 7)} ÷ ${frac(3, 5)}`,
+        options: [
+          { k: "أ", html: frac(6, 35) },
+          { k: "ب", html: frac(10, 21) },
+          { k: "ج", html: frac(21, 10) },
+          { k: "د", html: frac(35, 6) }
+        ],
+        ans: "ب",
+        exp: "نضرب في النظير الضربي: (٢/٧) × (٥/٣) = ١٠/٢١."
+      },
+      {
+        tag: "النظير الضربي",
+        prompt: `ما النظير الضربي للعدد: ${mixed(2, 3, 4, true)}`,
+        options: [
+          { k: "أ", html: frac(4, 11) },
+          { k: "ب", html: `<span class="math">− ${frac(11, 4)}</span>` },
+          { k: "ج", html: mixed(2, 4, 3, true) },
+          { k: "د", html: `<span class="math">− ${frac(4, 11)}</span>` }
+        ],
+        ans: "د",
+        exp: "نحوّله إلى كسر غير فعلي: −١١/٤، فنظيره الضربي −٤/١١."
+      },
+      {
+        tag: "قسمة كسور",
+        prompt: `أوجد ناتج القسمة في أبسط صورة: ${ar(6)} ÷ ${frac(3, 4)}`,
+        options: [
+          { k: "أ", html: ar(8) },
+          { k: "ب", html: frac(9, 2) },
+          { k: "ج", html: frac(1, 8) },
+          { k: "د", html: frac(2, 9) }
+        ],
+        ans: "أ",
+        exp: "٦ × (٤/٣) = ٢٤/٣ = ٨."
+      },
+      {
+        tag: "إشارات القسمة",
+        prompt: `أوجد ناتج القسمة في أبسط صورة: <span class="math">− ${frac(5, 12)}</span> ÷ <span class="math">(− ${frac(15, 8)})</span>`,
+        options: [
+          { k: "أ", html: frac(2, 9) },
+          { k: "ب", html: `<span class="math">− ${frac(2, 9)}</span>` },
+          { k: "ج", html: frac(25, 32) },
+          { k: "د", html: frac(9, 2) }
+        ],
+        ans: "أ",
+        exp: "سالب ÷ سالب = موجب؛ (−٥/١٢) × (−٨/١٥) = ٤٠/١٨٠ = ٢/٩."
+      },
+      {
+        tag: "أعداد كسرية",
+        prompt: `أوجد ناتج القسمة في أبسط صورة: ${mixed(4, 1, 6, true)} ÷ ${mixed(2, 1, 2)}`,
+        options: [
+          { k: "أ", html: mixed(1, 2, 3) },
+          { k: "ب", html: `<span class="math">− ${frac(3, 5)}</span>` },
+          { k: "ج", html: mixed(10, 5, 12, true) },
+          { k: "د", html: mixed(1, 2, 3, true) }
+        ],
+        ans: "د",
+        exp: "(−٢٥/٦) ÷ (٥/٢) = (−٢٥/٦) × (٢/٥) = −٥/٣ = −١ ٢/٣."
+      },
+      {
+        tag: "النظير الضربي",
+        prompt: `ما النظير الضربي للعدد: ${decOver("2", "3", true)}`,
+        options: [
+          { k: "أ", html: frac(3, 7) },
+          { k: "ب", html: `<span class="math">− ${frac(10, 23)}</span>` },
+          { k: "ج", html: mixed(2, 1, 3, true) },
+          { k: "د", html: `<span class="math">− ${frac(3, 7)}</span>` }
+        ],
+        ans: "د",
+        exp: "−٢,٣̅ = −٢ ١/٣ = −٧/٣، فنظيره الضربي −٣/٧."
+      },
+      {
+        tag: "كسور عشرية دورية",
+        prompt: `أوجد ناتج القسمة في أبسط صورة: <span class="math"><span class="dec-ltr">${ar("0,75")}</span></span> ÷ ${decOver("0", "3")}`,
+        options: [
+          { k: "أ", html: mixed(2, 1, 4) },
+          { k: "ب", html: frac(1, 4) },
+          { k: "ج", html: frac(4, 9) },
+          { k: "د", html: mixed(2, 1, 2) }
+        ],
+        ans: "أ",
+        exp: "(٣/٤) ÷ (١/٣) = (٣/٤) × ٣ = ٩/٤ = ٢ ١/٤."
+      },
+      {
+        tag: "مسألة لفظية",
+        prompt: "لدى خياط ١٥ مترًا من القماش، ثم قص الباقي إلى قطع طول كل منها ثلاثة أرباع المتر. ما عدد القطع؟",
+        options: [
+          { k: "أ", html: ar(8) },
+          { k: "ب", html: ar(12) },
+          { k: "ج", html: ar(20) },
+          { k: "د", html: ar(9) }
+        ],
+        ans: "ب",
+        exp: "إذا كان الباقي ٩ أمتار (بعد استعمال خمسيه)، فإن عدد القطع = ٩ ÷ (٣/٤) = ١٢ قطعة."
+      },
+      {
+        tag: "مسألة لفظية",
+        prompt: "يملأ الأنبوب الأول خزانًا في ٣ ساعات، ويملؤه الثاني في ٦ ساعات. إذا فُتحا معًا والخزان فارغ، ففي كم ساعة يمتلئ؟",
+        options: [
+          { k: "أ", html: mixed(4, 1, 2) },
+          { k: "ب", html: ar(9) },
+          { k: "ج", html: ar(2) },
+          { k: "د", html: frac(1, 2) }
+        ],
+        ans: "ج",
+        exp: "المعدل المشترك = ١/٣ + ١/٦ = ١/٢ خزان في الساعة، إذن يمتلئ في ساعتين."
+      },
+      {
+        tag: "تكافؤ الكسور",
+        prompt: `أي الكسور الاعتيادية التالية تكافئ ${decOver("0", "2")} ؟`,
+        options: [
+          { k: "أ", html: frac(2, 9) },
+          { k: "ب", html: frac(9, 2) },
+          { k: "ج", html: frac(1, 5) },
+          { k: "د", html: frac(2, 10) }
+        ],
+        ans: "أ",
+        exp: "الكسر العشري الدوري ٠,٢̅ يساوي ٢/٩."
+      },
+      {
+        tag: "تطبيقات",
+        prompt: "أجاب طالب عن ٢٥ سؤالًا إجابة صحيحة من ٣٠ سؤالًا. أوجد متوسط إجاباته الصحيحة إلى أقرب جزء من مئة.",
+        options: [
+          { k: "أ", html: `<span class="dec-ltr">${ar("0,83")}</span>` },
+          { k: "ب", html: `<span class="dec-ltr">${ar("0,84")}</span>` },
+          { k: "ج", html: `<span class="dec-ltr">${ar("0,38")}</span>` },
+          { k: "د", html: `<span class="dec-ltr">${ar("0,80")}</span>` }
+        ],
+        ans: "أ",
+        exp: "٢٥ ÷ ٣٠ = ٥/٦ ≈ ٠,٨٣٣... ويُقرّب إلى ٠,٨٣."
+      },
+      {
+        tag: "ضرب أعداد كسرية",
+        prompt: `أوجد الناتج: ${mixed(1, 5, 6, true)} × <span class="math">(${mixed(2, 2, 3, true)})</span>`,
+        options: [
+          { k: "أ", html: `<span class="math">− ${frac(1, 6)}</span>` },
+          { k: "ب", html: mixed(4, 8, 9) },
+          { k: "ج", html: `<span class="math">− ${frac(1, 7)}</span>` },
+          { k: "د", html: frac(1, 7) }
+        ],
+        ans: "ب",
+        exp: "(−١١/٦) × (−٨/٣) = ٨٨/١٨ = ٤٤/٩ = ٤ ٨/٩."
+      },
+      {
+        tag: "مقارنة وترتيب",
+        prompt: "أي الأعداد التالية مرتبة من الأصغر إلى الأكبر؟",
+        vertical: true,
+        options: [
+          { k: "أ", html: `${mixed(3, 1, 2, true)} ، ${mixed(3, 3, 5, true)} ، ${decOver("3", "6", true)} ، <span class="math">− <span class="dec-ltr">${ar("3,7")}</span></span>` },
+          { k: "ب", html: `<span class="math">− <span class="dec-ltr">${ar("3,7")}</span></span> ، ${mixed(3, 3, 5, true)} ، ${decOver("3", "6", true)} ، ${mixed(3, 1, 2, true)}` },
+          { k: "ج", html: `<span class="math">− <span class="dec-ltr">${ar("3,7")}</span></span> ، ${decOver("3", "6", true)} ، ${mixed(3, 3, 5, true)} ، ${mixed(3, 1, 2, true)}` },
+          { k: "د", html: `${decOver("3", "6", true)} ، <span class="math">− <span class="dec-ltr">${ar("3,7")}</span></span> ، ${mixed(3, 3, 5, true)} ، ${mixed(3, 1, 2, true)}` }
+        ],
+        ans: "ج",
+        exp: "بالترتيب التصاعدي: −٣,٧ ثم −٣,٦̅ (−٣,٦٦٦...) ثم −٣ ٣/٥ (−٣,٦) ثم −٣ ١/٢ (−٣,٥)."
+      }
+    ];
+
+    const quiz = document.getElementById("quiz");
+    const total = questions.length;
+
+    const updateProgress = () => {
+      const answered = document.querySelectorAll('input[type="radio"]:checked').length;
+      const pct = Math.round((answered / total) * 100);
+      document.getElementById("progressLabel").textContent = `تمت الإجابة عن ${ar(answered)} من ${ar(total)}`;
+      document.getElementById("progressPct").textContent = `${ar(pct)}٪`;
+      document.getElementById("progressFill").style.width = `${pct}%`;
+    };
+
+    questions.forEach((q, i) => {
+      const card = document.createElement("article");
+      card.className = "card";
+      card.innerHTML = `
+        <div class="q-top">
+          <span>السؤال ${ar(i + 1)}</span>
+          <span class="q-tag">${q.tag}</span>
+        </div>
+        <div class="q-text">${q.prompt}</div>
+        <div class="opts ${q.vertical ? "vertical" : ""}">
+          ${q.options.map((o) => `
+            <label class="opt" data-q="${i}" data-k="${o.k}">
+              <input type="radio" name="q${i}" value="${o.k}" />
+              <span>${o.k})</span>
+              <span>${o.html}</span>
+            </label>
+          `).join("")}
+        </div>
+        <div class="fb" id="fb${i}"></div>
+      `;
+      quiz.appendChild(card);
+    });
+
+    quiz.addEventListener("change", updateProgress);
+
+    document.getElementById("submitBtn").addEventListener("click", () => {
+      let score = 0;
+      questions.forEach((q, i) => {
+        const picked = document.querySelector(`input[name="q${i}"]:checked`);
+        const fb = document.getElementById(`fb${i}`);
+        const labels = document.querySelectorAll(`.opt[data-q="${i}"]`);
+        labels.forEach((lbl) => {
+          lbl.classList.remove("is-correct", "is-wrong");
+          const k = lbl.dataset.k;
+          if (k === q.ans) lbl.classList.add("is-correct");
+          if (picked && picked.value === k && k !== q.ans) lbl.classList.add("is-wrong");
+        });
+
+        if (picked && picked.value === q.ans) {
+          score++;
+          fb.className = "fb ok";
+          fb.textContent = `إجابة صحيحة — ${q.exp}`;
+        } else {
+          fb.className = "fb bad";
+          fb.textContent = `الإجابة الصحيحة هي (${q.ans}) — ${q.exp}`;
+        }
+      });
+
+      const pct = Math.round((score / total) * 100);
+      const summary = document.getElementById("summary");
+      summary.style.display = "block";
+      document.getElementById("gradeText").textContent = `درجتك: ${ar(score)} من ${ar(total)} (${ar(pct)}٪)`;
+      document.getElementById("gradeMsg").textContent =
+        pct >= 90 ? "ممتاز! إتقان رائع لقسمة الأعداد النسبية." :
+        pct >= 75 ? "جيد جدًا، راجعي الأسئلة المظللة بالأحمر لتثبيت الفكرة." :
+        "بداية جيدة، أعيدي المحاولة بعد قراءة الشروحات أسفل كل سؤال.";
+      summary.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    });
+
+    document.getElementById("resetBtn").addEventListener("click", () => {
+      document.querySelectorAll('input[type="radio"]').forEach((r) => (r.checked = false));
+      document.querySelectorAll(".opt").forEach((lbl) => lbl.classList.remove("is-correct", "is-wrong"));
+      document.querySelectorAll(".fb").forEach((f) => {
+        f.className = "fb";
+        f.style.display = "none";
+        f.textContent = "";
+      });
+      document.getElementById("summary").style.display = "none";
+      updateProgress();
+    });
+
+    updateProgress();
+  </script>
+</body>
+</html>
